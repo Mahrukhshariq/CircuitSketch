@@ -1,0 +1,12 @@
+true,predicted,count
+MOSFET-N,MOSFET-P,7
+Inductor,Resistor,6
+Resistor,Inductor,4
+Op-Amp,Zener Diode,2
+MOSFET-P,MOSFET-N,1
+V-AC,I-AC,1
+Zener Diode,Diode,1
+I-AC,V-AC,1
+I-DC,I-AC,1
+I-DC,V-DC,1
+BJT-NPN,BJT-PNP,1

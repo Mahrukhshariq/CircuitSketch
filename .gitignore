@@ -1,0 +1,18 @@
+# local working copies (re-created by scripts)
+datasets/
+raw/
+data/own_raw/
+*.cache
+# pretrained COCO weights are downloaded automatically
+/yolo*.pt
+# training checkpoints except best weights (copied to models/)
+runs/detect/*/weights/last.pt
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
+venv/
+__pycache__/
+.gradio/
+raw/
+opamp_check.py
+opamp_check.jpg

@@ -1,0 +1,4 @@
+CircuitSketch - CS4045 Deep Learning for Perception, Fall 2026
+Group: Mahrukh Shariq (23K-3023, coordinator), Falah Hilal (23K-3031)
+
+GitHub repository: https://github.com/<YOUR-USERNAME>/CircuitSketch

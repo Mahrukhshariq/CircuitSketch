@@ -1,0 +1,18 @@
+class,found,missed_or_misclassified,recall@conf
+BJT-NPN,116,1,0.991
+BJT-PNP,78,0,1.0
+Capacitor,309,1,0.997
+Diode,167,0,1.0
+GND,305,0,1.0
+I-AC,64,2,0.97
+I-DC,119,2,0.983
+Inductor,310,7,0.978
+MOSFET-N,37,7,0.841
+MOSFET-P,42,1,0.977
+Op-Amp,108,2,0.982
+Resistor,458,4,0.991
+V-AC,98,1,0.99
+V-DC,135,0,1.0
+V-DC (one port),104,1,0.99
+Wire Crossover,202,1,0.995
+Zener Diode,85,1,0.988

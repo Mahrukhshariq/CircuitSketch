@@ -1,0 +1,17 @@
+BJT-NPN
+BJT-PNP
+Capacitor
+Diode
+GND
+I-AC
+I-DC
+Inductor
+MOSFET-N
+MOSFET-P
+Op-Amp
+Resistor
+V-AC
+V-DC
+V-DC (one port)
+Wire Crossover
+Zener Diode

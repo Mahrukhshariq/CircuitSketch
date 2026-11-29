@@ -1,0 +1,14 @@
+true,predicted,count
+BJT-NPN,I-DC,6
+V-AC,I-DC,4
+I-DC,V-DC,4
+Resistor,Op-Amp,3
+I-AC,I-DC,3
+GND,Capacitor,2
+BJT-PNP,I-DC,2
+V-AC,V-DC,2
+Diode,Op-Amp,1
+Zener Diode,BJT-PNP,1
+V-DC,I-DC,1
+I-AC,V-DC,1
+Zener Diode,Diode,1

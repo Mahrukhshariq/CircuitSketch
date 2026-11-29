@@ -1,0 +1,20 @@
+{
+  "model": "yolo11s.pt",
+  "data": "/content/datasets/own_test/data.yaml",
+  "split": "test",
+  "images": 34,
+  "gt_symbols": 212,
+  "predictions": 0,
+  "class_aware": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "mAP50": 0.0,
+    "mAP50_95": 0.0,
+    "note": "COCO classes do not include any circuit symbol"
+  },
+  "class_agnostic_iou50": {
+    "precision": 0.0,
+    "recall": 0.0
+  },
+  "coco_classes_predicted": {}
+}
