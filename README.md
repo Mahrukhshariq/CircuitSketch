@@ -14,15 +14,18 @@ YOLO11 model on the public **Digitize-HCD** dataset and test it on (a) the Digit
 split, (b) circuits we drew and photographed ourselves, and (c) "engineered" corrupted copies
 (blur, rotation, perspective, shadow, low light, noise, JPEG) to measure robustness.
 
-## Results (fill in after running)
+## Results
 
 | Model | Test set | Precision | Recall | mAP@50 | mAP@50-95 |
 |---|---|---|---|---|---|
 | YOLO11s COCO (no fine-tuning, baseline) | Digitize-HCD test | 0 | 0 | 0 | 0 |
-| YOLO11s fine-tuned | Digitize-HCD test | | | | |
-| YOLO11s fine-tuned | Own phone photos | | | | |
+| YOLO11s COCO (no fine-tuning, baseline) | Own phone photos | 0 | 0 | 0 | 0 |
+| YOLO11s fine-tuned (1024 px, final) | Digitize-HCD test | 0.978 | 0.983 | 0.983 | 0.806 |
+| YOLO11s fine-tuned (1024 px, final) | Own phone photos | 0.540 | 0.447 | 0.409 | 0.350 |
 
-Full tables: `results/eval/summary.csv`, `results/eval/per_class.csv`, `results/experiments.csv`.
+Full tables: `results/eval/summary.csv`, `results/eval/per_class.csv` (Digitize-HCD + engineered),
+`results/eval_own/summary.csv`, `results/eval_own/per_class.csv` (own photos + engineered),
+`results/experiments.csv` (640 px vs 1024 px). See the report in `docs/` for the full analysis.
 
 ## Repository structure
 
@@ -43,22 +46,23 @@ CircuitSketch/
 ├── app/app.py                  # Gradio demo: upload an image, see detections
 ├── data/
 │   ├── README.md               # dataset card: sources, licences, who collected/annotated
-│   ├── classes.txt             # the class list (use it in LabelImg / CVAT)
+│   ├── classes.txt             # the class list
 │   ├── own_test/               # our own photos (images/), annotations (labels/), collection_log.csv
-│   └── digitize_hcd_yolo/      # converted Digitize-HCD (added after running the notebook)
+│   └── digitize_hcd_yolo/      # converted Digitize-HCD (resized to 1280 px, re-split by us)
 ├── models/                     # fine-tuned weights (best .pt)
 ├── results/                    # metrics CSVs, plots, confusion matrices, error examples
 ├── runs/detect/                # Ultralytics training logs and curves
-├── docs/                       # proposal, report, presentation, reference papers
+├── docs/                       # proposal, report, reference papers
 └── requirements.txt
 ```
 
 ## How to run
 
-### Option 1 — Google Colab (recommended, needs a GPU)
+### Option 1 — Google Colab (needs a GPU for training)
 1. Copy this folder to Google Drive as `MyDrive/CircuitSketch`.
 2. Open `notebooks/CircuitSketch_Colab.ipynb` in Colab, set **Runtime → T4 GPU**, and run the cells top to bottom.
-   The notebook downloads/converts the dataset, runs the baseline, trains, evaluates, does error analysis and launches the demo.
+   The notebook downloads/converts the dataset, runs the baseline, trains, evaluates and does error analysis.
+   For the demo, see "Running the demo locally" below.
 
 ### Option 2 — local / command line
 ```bash
@@ -85,24 +89,35 @@ python src/evaluate.py --model models/y11s_1024.pt \
     --sets digitize_test=datasets/digitize_hcd/data.yaml own_photos=datasets/own_test/data.yaml \
     --engineered-dir datasets/engineered
 python src/error_analysis.py --model models/y11s_1024.pt --data datasets/own_test/data.yaml --out results/errors_own
-
-# 6. demo
-python app/app.py --model models/y11s_1024.pt
 ```
 
 If you use the data already in this repo instead of downloading, point `--data` at
 `data/digitize_hcd_yolo/data.yaml` after editing its `path:` line to your local folder.
 
+### Running the demo locally
+```bash
+pip install ultralytics gradio
+python app/app.py --model models/y11s_1024.pt --imgsz 1024
+```
+Open http://127.0.0.1:7860 and upload a JPG or PNG circuit image (not HEIC).
+Examples: `data/own_test/images/`. The Gradio share link did not work in our Colab
+session, so we ran the demo locally.
+
 ## Method summary
 - **Pretrained model:** Ultralytics YOLO11s with COCO weights (transfer learning; the 80-class head is replaced by a 17-class head).
 - **Baseline:** the same COCO model with no training → it has no circuit classes, so class-aware mAP = 0; we also report class-agnostic recall.
-- **Fine-tuning:** SGD/AdamW (Ultralytics auto), early stopping (patience 15) on validation mAP, mosaic + scale/translate augmentation, horizontal flip, no vertical flip, little colour jitter. Image size 640 vs 1024 compared on the validation split.
-- **Evaluation:** precision, recall, mAP@50, mAP@50-95, per-class AP@50, confusion matrix — on the Digitize-HCD test split, our own photos and 8 engineered corruptions.
+- **Fine-tuning:** AdamW (selected by the Ultralytics "auto" option), early stopping (patience 15) on validation mAP, mosaic + scale/translate augmentation, horizontal flip, no vertical flip, little colour jitter. Image size 640 vs 1024 compared on the validation split; 1024 px is the final model.
+- **Evaluation:** precision, recall, mAP@50, mAP@50-95, per-class AP@50, confusion matrix — on the Digitize-HCD test split, our own photos and 8 engineered corruptions of each.
 - **Error analysis:** each prediction is labelled correct / misclassified / false alarm, each missed ground-truth symbol as missed; worst and best images and a grid of misclassified symbols are saved.
 
 ## Data and licences
 - **Digitize-HCD** — N. Ahmed et al., "Digitize-HCD: A dataset for digitization of handwritten circuit diagrams," *Data in Brief* 59, 111315, 2025. Mendeley Data, DOI 10.17632/rngcz5wtv8. Licence CC BY 4.0. The converted copy in `data/digitize_hcd_yolo/` is resized and re-split by us.
-- **Own test set** — drawn and photographed by the group members and volunteers; see `data/README.md` and `data/own_test/collection_log.csv`.
+- **Own test set** — 34 circuits drawn and photographed by the group members and family members; see `data/README.md` and `data/own_test/collection_log.csv`.
 - **Ultralytics YOLO** — AGPL-3.0, https://github.com/ultralytics/ultralytics. COCO-pretrained weights from Ultralytics.
-
-##
+- The raw Digitize-HCD zip and our original iPhone photos are not included. Download the dataset
+  from Mendeley (link above); notebook section 1 rebuilds the converted dataset.
+- Own test set annotations were model-assisted: our fine-tuned model drafted boxes
+  (`data/own_test/prelabels/`), then we checked and corrected every image by hand in
+  makesense.ai. Five wrong labels were found later and fixed (see the report, Section 3.2).
+- The Digitize-HCD and own-photo evaluations were run in separate notebook cells because of
+  Colab disconnections; outputs are in `results/eval/` and `results/eval_own/`.
